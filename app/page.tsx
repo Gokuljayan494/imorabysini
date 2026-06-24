@@ -46,19 +46,19 @@ const bestSellers = [
 
 const services = [
   {
-    icon: "↩",
-    title: "Safe Return Process",
-    text: "Secure and hassle-free return process."
+    icon: "01",
+    title: "Considered Returns",
+    text: "Guided support for exchanges, resizing, and fit questions."
   },
   {
-    icon: "⇥",
-    title: "Fast Delivery",
-    text: "Receive your order faster than ever before."
+    icon: "02",
+    title: "Wrapped With Care",
+    text: "Every piece is packed in keepsake-ready Imora presentation."
   },
   {
-    icon: "◇",
-    title: "Quality Products",
-    text: "Presented in elegant jewelry boxes for gifting."
+    icon: "03",
+    title: "Made To Last",
+    text: "Thoughtful materials, clean finishing, and everyday wearability."
   }
 ];
 
@@ -98,17 +98,19 @@ export default function Home() {
 
       <section className="hero">
         <div className="hero-copy">
-          <h1>It&apos;s all About New Year</h1>
+          <p className="eyebrow">Fine jewelry, remixed for now</p>
+          <h1>Jewelry with a quiet kind of voltage.</h1>
           <p>
-            Discover your iconic style. Ethically sourced, consciously crafted,
-            and made for celebrations that stay with you.
+            Discover iconic pieces with the warmth of hand-selected styling,
+            modern silhouettes, and details made for celebrations that stay
+            with you.
           </p>
           <div className="hero-actions">
             <a className="button button-dark" href="#best">
-              Shop Now
+              Shop the Edit
             </a>
             <a className="button button-light" href="#about">
-              About Us
+              Our Story
             </a>
           </div>
         </div>
@@ -129,6 +131,7 @@ export default function Home() {
         {categories.map((category) => (
           <a className="category" href="#best" key={category.title}>
             <Image src={category.image} alt={category.title} fill sizes="25vw" />
+            <small>Explore</small>
             <span>{category.title}</span>
           </a>
         ))}
@@ -138,18 +141,20 @@ export default function Home() {
         <article>
           <Image src={images.explore} alt="Exquisite Imora jewelry" fill sizes="50vw" />
           <div>
-            <h2>Unveil the Essence of Exploration Through Exquisite Jewelry</h2>
+            <p className="eyebrow">The daily edit</p>
+            <h2>Pieces that catch light without asking for attention.</h2>
             <a className="button button-white" href="#best">
-              Discover Our Popular Jewelry
+              Discover Popular Jewelry
             </a>
           </div>
         </article>
         <article>
           <Image src={images.wedding} alt="Wedding jewelry elegance" fill sizes="50vw" />
           <div>
-            <h2>Revel in Love&apos;s Splendor with Timeless Elegance</h2>
+            <p className="eyebrow">Ceremony ready</p>
+            <h2>Timeless forms, softened with a personal touch.</h2>
             <a className="button button-white" href="#best">
-              Discover Our Wedding Jewelry
+              Discover Wedding Jewelry
             </a>
           </div>
         </article>
@@ -157,7 +162,10 @@ export default function Home() {
 
       <section className="best" id="best">
         <div className="section-head">
-          <h2>Best Sellers</h2>
+          <div>
+            <p className="eyebrow">Loved most</p>
+            <h2>Best Sellers</h2>
+          </div>
           <a href="#best">All Products</a>
         </div>
         <div className="product-strip">
@@ -176,13 +184,14 @@ export default function Home() {
       <section className="custom" id="necklace">
         <Image src={images.custom} alt="Custom jewelry design" fill sizes="100vw" />
         <div>
-          <h2>Custom Your Jewelry Now</h2>
+          <p className="eyebrow">Personal atelier</p>
+          <h2>Custom jewelry, shaped around your story.</h2>
           <p>
             Create jewelry as unique as you are with Imora by Sini. Choose your
             stones, silhouette, and finish with personal guidance.
           </p>
           <a className="button button-white" href="#contact">
-            Shop Now
+            Begin Custom
           </a>
         </div>
       </section>
@@ -220,7 +229,8 @@ export default function Home() {
 
       <section className="about" id="about">
         <div className="about-copy">
-          <h2>From our Customers</h2>
+          <p className="eyebrow">From our customers</p>
+          <h2>Real pieces, real moments, real memory.</h2>
           <p>
             Explore refined accounts of satisfaction, inspiration, and the impact
             of our offerings straight from the voices of those we serve.
@@ -236,8 +246,8 @@ export default function Home() {
           </p>
           <cite>Sumaiya Mita</cite>
           <div aria-hidden="true">
-            <span>‹</span>
-            <span>›</span>
+            <span>&lt;</span>
+            <span>&gt;</span>
           </div>
         </blockquote>
       </section>
@@ -245,7 +255,8 @@ export default function Home() {
       <section className="newsletter" id="contact">
         <Image src={images.newsletter} alt="Imora newsletter jewelry styling" fill sizes="100vw" />
         <div>
-          <h2>Subscribe to our Newsletter</h2>
+          <p className="eyebrow">Private notes</p>
+          <h2>Receive the next drop first.</h2>
           <p>Be the first to know about new collections and exclusive offers.</p>
           <form>
             <label htmlFor="email">Email Address</label>
