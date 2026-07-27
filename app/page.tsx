@@ -70,15 +70,16 @@ export default async function Home() {
       {/* Hero */}
       <section className="hero">
         <div className="hero__copy">
-          <span className="hero__eyebrow">New season · Consciously made</span>
-          <h1>
-            Sustainably <strong>Stylish.</strong>
-            <br />
-            Naturally You
+          <span className="hero__eyebrow">Imora by Sini</span>
+          <h1 className="hero__headline">
+            Every outfit begins with <strong>confidence</strong>, every accessory
+            adds a touch of <strong>elegance</strong>, every look tells a{" "}
+            <strong>story</strong> — and every story deserves to be{" "}
+            <strong>celebrated</strong>.
           </h1>
           <p>
-            Ethically made clothes, accessories & jewellery. Browse, add to cart,
-            and enquire on WhatsApp — simple.
+            A curated edit of clothes, accessories & jewellery. Browse and
+            enquire on WhatsApp.
           </p>
           <div className="hero__actions">
             <Link href="/store" className="btn btn--dark btn--lg">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import { formatINR, whatsappProductLink } from "@/lib/format";
 import type { ProductJSON } from "@/lib/models/Product";
@@ -33,8 +34,10 @@ export default function ProductCard({ product }: { product: ProductJSON }) {
       <div className="product-card__media">
         {/* Plain img: admin pastes arbitrary external URLs, so we skip next/image
             optimization (no host allow-list needed, no Vercel image cost). */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image} alt={product.name} loading="lazy" />
+        <Link href={`/product/${product._id}`} className="product-card__imglink" aria-label={product.name}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image} alt={product.name} loading="lazy" />
+        </Link>
 
         <div className="product-card__top">
           <div className="product-card__tags">
@@ -73,7 +76,9 @@ export default function ProductCard({ product }: { product: ProductJSON }) {
             </span>
           )}
         </div>
-        <h3 className="product-card__name">{product.name}</h3>
+        <h3 className="product-card__name">
+          <Link href={`/product/${product._id}`}>{product.name}</Link>
+        </h3>
         <div className="product-card__price">
           <strong>{formatINR(product.price)}</strong>
           {discount > 0 && (

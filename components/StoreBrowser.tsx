@@ -84,7 +84,7 @@ export default function StoreBrowser() {
     <div className="store">
       <div className="store__head">
         <h1>Shop {category ? CATEGORIES.find((c) => c.slug === category)?.label : "All"}</h1>
-        <p>Ethically made pieces — clothes, accessories & jewellery.</p>
+        <p>A curated edit of clothes, accessories & jewellery.</p>
       </div>
 
       {/* Category tabs */}

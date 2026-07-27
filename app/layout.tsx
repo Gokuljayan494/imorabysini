@@ -3,6 +3,8 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import SiteHeader from "@/components/SiteHeader";
+import AnnouncementBar from "@/components/AnnouncementBar";
+import { getAnnouncements } from "@/lib/getAnnouncements";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -14,25 +16,30 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Imora by Sini — Sustainably Stylish",
   description:
-    "Ethically made clothes, accessories and jewellery. Enquire and order over WhatsApp.",
+    "Curated clothes, accessories and jewellery. Enquire and order over WhatsApp.",
 };
 
-export default function RootLayout({
+// Render per-request so admin-edited campaign bar & products are always fresh.
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const announcements = await getAnnouncements();
   return (
     <html lang="en" className={jakarta.variable}>
       <body>
         <CartProvider>
+          <AnnouncementBar items={announcements} />
           <SiteHeader />
           {children}
           <footer className="site-footer">
             <div className="site-footer__brand">
               <span className="site-footer__logo">Imora by Sini</span>
               <p>
-                Sustainably stylish. Naturally you. Ethically made clothes,
+                Sustainably stylish. Naturally you. A curated edit of clothes,
                 accessories & jewellery.
               </p>
             </div>
