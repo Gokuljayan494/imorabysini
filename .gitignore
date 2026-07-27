@@ -4,3 +4,7 @@ out/
 dist/
 .env*.local
 npm-debug.log*
+
+# OS / editor cruft
+.DS_Store
+__MACOSX/
