@@ -72,10 +72,7 @@ export default async function Home() {
         <div className="hero__copy">
           <span className="hero__eyebrow">Imora by Sini</span>
           <h1 className="hero__headline">
-            Every outfit begins with <strong>confidence</strong>, every accessory
-            adds a touch of <strong>elegance</strong>, every look tells a{" "}
-            <strong>story</strong> — and every story deserves to be{" "}
-            <strong>celebrated</strong>.
+            Every story deserves to be <strong>celebrated</strong>.
           </h1>
           <p>
             A curated edit of clothes, accessories & jewellery. Browse and

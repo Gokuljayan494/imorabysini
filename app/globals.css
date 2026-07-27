@@ -132,7 +132,8 @@ h4 {
   flex-direction: column;
   align-items: center;
   line-height: 1;
-  font-size: 24px;
+  /* Scales up on wider screens so the logo reads large on desktop */
+  font-size: clamp(24px, 2.6vw, 40px);
   font-weight: 800;
   letter-spacing: 0.02em;
 }
@@ -1150,17 +1151,17 @@ h4 {
 
 /* ================= Added: headline, PDP, admin images ================= */
 
-/* Editorial hero headline — kept light & simple */
+/* Short editorial hero headline */
 .hero__headline {
-  font-size: clamp(22px, 2.5vw, 33px) !important;
-  font-weight: 400;
-  line-height: 1.32;
-  letter-spacing: -0.01em;
-  max-width: 560px;
+  font-size: clamp(34px, 5vw, 58px) !important;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  max-width: 520px;
   color: var(--ink);
 }
 .hero__headline strong {
-  font-weight: 700;
+  font-weight: 800;
 }
 
 /* Clickable product image/name */
