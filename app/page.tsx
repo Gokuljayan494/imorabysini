@@ -1,9 +1,11 @@
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
+import PromoBanner from "@/components/PromoBanner";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product, type ProductJSON } from "@/lib/models/Product";
 import { CATEGORIES } from "@/lib/categories";
 import { SAMPLE_PRODUCTS } from "@/lib/sampleProducts";
+import { getBanners } from "@/lib/getBanners";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +68,7 @@ async function getFeatured(): Promise<ProductJSON[]> {
 }
 
 export default async function Home() {
-  const featured = await getFeatured();
+  const [featured, banners] = await Promise.all([getFeatured(), getBanners()]);
 
   return (
     <main className="home">
@@ -102,6 +104,9 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Promo banner (admin-managed images) — below the hero */}
+      <PromoBanner banners={banners} />
+
       {/* Category cards */}
       <section className="cat-cards">
         {CATEGORIES.map((c) => {
@@ -126,25 +131,6 @@ export default async function Home() {
             </Link>
           );
         })}
-      </section>
-
-      {/* Service strip */}
-      <section className="services">
-        <div>
-          <span className="services__icon">💬</span>
-          <strong>WhatsApp Enquiry</strong>
-          <span>Order & ask questions directly on WhatsApp.</span>
-        </div>
-        <div>
-          <span className="services__icon">↩️</span>
-          <strong>Easy Returns</strong>
-          <span>Simple return process within 7 days.</span>
-        </div>
-        <div>
-          <span className="services__icon">🎧</span>
-          <strong>Customer Support</strong>
-          <span>We&apos;re here to help, every step.</span>
-        </div>
       </section>
 
       {/* Favorite Picks */}
@@ -176,6 +162,7 @@ export default async function Home() {
           </Link>
         </div>
       </section>
+
     </main>
   );
 }

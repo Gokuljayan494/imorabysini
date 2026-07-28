@@ -8,6 +8,7 @@ import {
   uploadToCloudinary,
 } from "@/lib/cloudinary";
 import AnnouncementsAdmin from "@/components/AnnouncementsAdmin";
+import BannersAdmin from "@/components/BannersAdmin";
 import type { ProductJSON } from "@/lib/models/Product";
 
 interface FormState {
@@ -210,6 +211,8 @@ export default function AdminPage() {
           View store →
         </a>
       </header>
+
+      <BannersAdmin />
 
       <AnnouncementsAdmin />
 

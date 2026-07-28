@@ -6,6 +6,18 @@ const SettingSchema = new Schema(
   {
     key: { type: String, unique: true, default: "store" },
     announcements: { type: [String], default: [] },
+    // Homepage promo banners: each an uploaded image + optional click link.
+    // Absent (undefined) until first configured, so we can show a default.
+    banners: {
+      type: [
+        {
+          _id: false,
+          image: { type: String, required: true },
+          link: { type: String, default: "" },
+        },
+      ],
+      default: undefined,
+    },
   },
   { timestamps: true }
 );
