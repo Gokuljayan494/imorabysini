@@ -21,15 +21,8 @@ export default function PromoBanner({ banners }: { banners: Banner[] }) {
     <section className="pbanner">
       {banners.map((b, i) => {
         const inner = (
-          <>
-            <span
-              className="pbanner__bg"
-              style={{ backgroundImage: `url("${b.image}")` }}
-              aria-hidden="true"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={b.image} alt="" loading={i === 0 ? "eager" : "lazy"} />
-          </>
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={b.image} alt="" loading={i === 0 ? "eager" : "lazy"} />
         );
         return (
           <div key={i} className={`pbanner__slide ${i === active ? "is-active" : ""}`}>
