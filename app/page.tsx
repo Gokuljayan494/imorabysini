@@ -7,6 +7,15 @@ import { SAMPLE_PRODUCTS } from "@/lib/sampleProducts";
 
 export const dynamic = "force-dynamic";
 
+// Hero collage tiles: [0] large left (lady), [1] top right, [2] bottom right.
+// Served via Cloudinary f_auto,q_auto for optimized delivery.
+const CLD = "https://res.cloudinary.com/ddvontprj/image/upload";
+const HERO_IMAGES = [
+  `${CLD}/f_auto,q_auto,w_1100/imora/g5rawxtd3qrhfxvxotvf`,
+  `${CLD}/f_auto,q_auto,w_700/imora/lod7guextqef5rqczfne`,
+  `${CLD}/f_auto,q_auto,w_700/imora/pxxdbhcc38cftghjwdkb`,
+];
+
 const CATEGORY_ART: Record<string, { tint: string; img: string; blurb: string }> = {
   clothes: {
     tint: "#fbe4ec",
@@ -24,12 +33,6 @@ const CATEGORY_ART: Record<string, { tint: string; img: string; blurb: string }>
     blurb: "Rings, necklaces, earrings & more",
   },
 };
-
-const HERO_IMAGES = [
-  "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=500&q=80",
-  "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=500&q=80",
-  "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=500&q=80",
-];
 
 async function getFeatured(): Promise<ProductJSON[]> {
   // Demo mode: no database → show sample featured picks.
@@ -70,13 +73,14 @@ export default async function Home() {
       {/* Hero */}
       <section className="hero">
         <div className="hero__copy">
-          <span className="hero__eyebrow">Imora by Sini</span>
           <h1 className="hero__headline">
-            Every story deserves to be <strong>celebrated</strong>.
+            Celebrate the
+            <br />
+            <strong>Woman</strong> you are.
           </h1>
           <p>
-            A curated edit of clothes, accessories & jewellery. Browse and
-            enquire on WhatsApp.
+            Beautifully curated clothing, accessories & jewellery — designed to
+            reflect your story with timeless elegance and modern style.
           </p>
           <div className="hero__actions">
             <Link href="/store" className="btn btn--dark btn--lg">
@@ -85,18 +89,6 @@ export default async function Home() {
             <Link href="/store?category=jewellery" className="btn btn--light btn--lg">
               Shop Jewellery
             </Link>
-          </div>
-          <div className="hero__reviews">
-            <div className="hero__avatars" aria-hidden="true">
-              {HERO_IMAGES.map((src) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt="" />
-              ))}
-            </div>
-            <div>
-              <strong>100+ Positive Reviews</strong>
-              <span>Loved by conscious shoppers</span>
-            </div>
           </div>
         </div>
 
