@@ -21,7 +21,7 @@ const HERO_IMAGES = [
 const CATEGORY_ART: Record<string, { tint: string; img: string; blurb: string }> = {
   clothes: {
     tint: "#fbe4ec",
-    img: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80",
+    img: "https://res.cloudinary.com/ddvontprj/image/upload/v1785598217/IMG_6991_oglreb.png",
     blurb: "Everyday essentials & occasion wear",
   },
   accessories: {
@@ -31,7 +31,7 @@ const CATEGORY_ART: Record<string, { tint: string; img: string; blurb: string }>
   },
   jewellery: {
     tint: "#e7e4f7",
-    img: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=800&q=80",
+    img: "https://res.cloudinary.com/ddvontprj/image/upload/v1785598217/IMG_6994_itihak.png",
     blurb: "Rings, necklaces, earrings & more",
   },
 };

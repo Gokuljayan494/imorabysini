@@ -130,7 +130,8 @@ export default async function RootLayout({
                 <span className="site-footer__logo">Imora by Sini</span>
                 <p>
                   Elegance isn't reserved for special occasions.
-                  <br>It's something you wear every day.</br>
+                  <br />
+                  It's something you wear every day.
                 </p>
               </div>
               <div className="site-footer__col">
