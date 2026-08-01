@@ -124,7 +124,7 @@ export default async function Home() {
                   {c.label}
                 </span>
                 <div className="cat-card__foot">
-                  <span className="cat-card__blurb">{art?.blurb}</span>
+                  {/* <span className="cat-card__blurb">{art?.blurb}</span> */}
                   <span className="cat-card__cta">Shop {c.label} →</span>
                 </div>
               </div>
