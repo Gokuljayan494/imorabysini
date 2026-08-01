@@ -118,7 +118,7 @@ export default async function Home() {
               className="cat-card"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={art?.img} alt={c.label} loading="lazy" />
+              <img src={art?.img} alt={c.label} loading="lazy" className={c.slug === "clothes" ? "cat-card__img--top" : ""} />
               <div className="cat-card__overlay">
                 <span className="cat-card__pill" style={{ background: art?.tint }}>
                   {c.label}
