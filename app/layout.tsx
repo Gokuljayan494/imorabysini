@@ -38,8 +38,19 @@ export default async function RootLayout({
           <footer className="site-footer">
             <div className="site-footer__trust">
               <div className="trust__item">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.6 8.6 0 0 1-3.9-.9L3 20.5l1.7-4.6A8.3 8.3 0 0 1 4 11.5a8.5 8.5 0 0 1 17 0Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.6 8.6 0 0 1-3.9-.9L3 20.5l1.7-4.6A8.3 8.3 0 0 1 4 11.5a8.5 8.5 0 0 1 17 0Z"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  />
                 </svg>
                 <div>
                   <strong>WhatsApp Enquiry</strong>
@@ -47,9 +58,27 @@ export default async function RootLayout({
                 </div>
               </div>
               <div className="trust__item">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M9 14 4 9l5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M4 9h11a5 5 0 0 1 5 5v1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 14 4 9l5-5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M4 9h11a5 5 0 0 1 5 5v1"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
                 <div>
                   <strong>Easy Returns</strong>
@@ -57,10 +86,37 @@ export default async function RootLayout({
                 </div>
               </div>
               <div className="trust__item">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M5 13v-1a7 7 0 0 1 14 0v1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                  <rect x="3" y="13" width="4" height="6" rx="1.6" stroke="currentColor" strokeWidth="1.6" />
-                  <rect x="17" y="13" width="4" height="6" rx="1.6" stroke="currentColor" strokeWidth="1.6" />
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 13v-1a7 7 0 0 1 14 0v1"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                  <rect
+                    x="3"
+                    y="13"
+                    width="4"
+                    height="6"
+                    rx="1.6"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  />
+                  <rect
+                    x="17"
+                    y="13"
+                    width="4"
+                    height="6"
+                    rx="1.6"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  />
                 </svg>
                 <div>
                   <strong>Customer Support</strong>
@@ -73,8 +129,8 @@ export default async function RootLayout({
               <div className="site-footer__brand">
                 <span className="site-footer__logo">Imora by Sini</span>
                 <p>
-                  Sustainably stylish. Naturally you. A curated edit of clothes,
-                  accessories & jewellery.
+                  Elegance isn't reserved for special occasions.
+                  <br>It's something you wear every day.</br>
                 </p>
               </div>
               <div className="site-footer__col">
@@ -99,7 +155,9 @@ export default async function RootLayout({
             </div>
           </footer>
           <div className="site-footer__bar">
-            <small>© {new Date().getFullYear()} Imora by Sini. All rights reserved.</small>
+            <small>
+              © {new Date().getFullYear()} Imora by Sini. All rights reserved.
+            </small>
           </div>
         </CartProvider>
       </body>
