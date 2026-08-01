@@ -26,7 +26,7 @@ const CATEGORY_ART: Record<string, { tint: string; img: string; blurb: string }>
   },
   accessories: {
     tint: "#eef0d8",
-    img: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80",
+    img: "https://res.cloudinary.com/ddvontprj/image/upload/v1785603460/file_000000004124820bad68501313da897c_hjgqac.png",
     blurb: "Bags, footwear & finishing touches",
   },
   jewellery: {
