@@ -15,6 +15,10 @@ With no MongoDB connection configured, the storefront uses sample products. Acco
 The temporary storefront preview lock is enabled by default. Set `STORE_PREVIEW_PASSWORD`
 to change its password, or set it to `off` and redeploy to open the store.
 
+For local admin testing without sign-in, set `LOCAL_ADMIN_ACCESS=1` and
+`STORE_PREVIEW_PASSWORD=off`, then run `npm run dev -- --hostname localhost`.
+The admin shortcut is available only on loopback hosts in development mode.
+
 ## Orders and checkout
 
 - `/checkout` accepts delivery details from guests and signed-in customers.

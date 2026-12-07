@@ -25,7 +25,7 @@ async function api(route, { method = "GET", body, cookie, status = 200, headers 
 }
 async function start(db, enabled) {
   server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-    cwd: project, stdio: "inherit", env: { ...process.env, STORE_PREVIEW_PASSWORD: "", MONGODB_URI: db,
+    cwd: project, stdio: "inherit", env: { ...process.env, STORE_PREVIEW_PASSWORD: "", LOCAL_ADMIN_ACCESS: "1", MONGODB_URI: db,
       SESSION_SECRET: "local-test-secret-with-at-least-32-characters",
       ADMIN_EMAIL: "admin@example.test", ADMIN_PASSWORD: "local-admin-password-123",
       RAZORPAY_KEY_ID: enabled ? "fixture-key" : "", RAZORPAY_KEY_SECRET: enabled ? paymentSecret : "",
@@ -64,7 +64,10 @@ async function run() {
   assert.equal((await api("/api/products?category=clothes&q=clothing%2024&limit=12&page=3")).data.page, 1);
   assert.equal((await api("/api/products?category=jewellery&limit=-1")).data.total, 0);
   assert.match((await api("/checkout")).data, /Checkout/);
-  assert.match((await api("/admin")).data, /Admin sign-in/);
+  const adminSignIn = (await api("/admin")).data;
+  assert.match(adminSignIn, /Admin sign-in/);
+  assert.doesNotMatch(adminSignIn, /class="site-(header|footer)"/);
+  await api("/api/orders?admin=1", { status: 401 });
   assert.match((await api("/account")).data, /Track a guest order/);
   assert.match((await api("/track-order")).data, /Order ID/);
   await stop();
@@ -144,7 +147,9 @@ async function run() {
   assert.equal(adminSecond.orders.find(order => order.reference === guest.reference).instructions, guestBody.instructions);
   assert.equal(new Set([...adminFirst.orders, ...adminSecond.orders].map(o => o.reference)).size, 12);
   assert.equal((await api("/api/orders", { cookie: customer.cookie })).data.orders[0].reference, buyer.reference);
-  assert.match((await api("/admin", { cookie: admin.cookie })).data, /Save|Orders/);
+  const dashboard = (await api("/admin", { cookie: admin.cookie })).data;
+  assert.match(dashboard, /Orders collection/);
+  assert.doesNotMatch(dashboard, /class="site-(header|footer)"/);
   console.log("Integration checks passed: " + checks + " HTTP responses plus payload and persistence assertions.");
 }
 run().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {

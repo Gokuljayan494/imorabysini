@@ -1,4 +1,4 @@
-import { readSession } from "@/lib/auth";
+import { hasAdminAccess } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -59,7 +59,7 @@ export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if ((await readSession())?.role !== "admin") {
+  if (!await hasAdminAccess()) {
     return NextResponse.json({ error: "Admin sign-in required." }, { status: 403 });
   }
   if (!HAS_DB)
@@ -89,7 +89,7 @@ export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if ((await readSession())?.role !== "admin") {
+  if (!await hasAdminAccess()) {
     return NextResponse.json({ error: "Admin sign-in required." }, { status: 403 });
   }
   if (!HAS_DB)

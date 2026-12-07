@@ -38,7 +38,20 @@ const EMPTY: FormState = {
   images: [],
 };
 
-export default function AdminDashboard() {
+const sections = ["Orders", "Products", "Store content"] as const;
+const sectionDetails = {
+  Orders: "Review payments, delivery details, and fulfillment.",
+  Products: "Manage your catalog, pricing, and stock.",
+  "Store content": "Manage homepage banners and announcements.",
+};
+const sectionIcons = {
+  Orders: "M5 6h14v14H5z M9 3v5m6-5v5M8 12h8m-8 4h5",
+  Products: "m12 3 8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5M12 12v9",
+  "Store content": "M3 5h18v14H3z M3 9h18m-14 4h4m-4 3h8",
+};
+
+export default function AdminDashboard({ localAccess }: { localAccess: boolean }) {
+  const [section, setSection] = useState<(typeof sections)[number]>("Orders");
   const [form, setForm] = useState<FormState>({ ...EMPTY });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [urlInput, setUrlInput] = useState("");
@@ -205,251 +218,261 @@ export default function AdminDashboard() {
   }
 
   return (
-    <main className="admin">
-      <header className="admin__top">
-        <h1>Imora by Sini · Admin</h1>
-        <a href="/store" className="admin__link">
-          View store →
-        </a>
-      </header>
-
-      <SignOut />
-      <OrderList admin />
-      <BannersAdmin />
-
-      <AnnouncementsAdmin />
-
-      <div className="admin__layout">
-        {/* ---- Add / edit product ---- */}
-        <form className="admin__form" onSubmit={submit} ref={formTop}>
-          <div className="admin__form-head">
-            <h2>{editingId ? "Edit product" : "Add product"}</h2>
-            {editingId && (
-              <button type="button" className="admin__cancel" onClick={resetForm}>
-                Cancel edit
-              </button>
-            )}
-          </div>
-
-          <label>
-            Name*
-            <input
-              required
-              value={form.name}
-              onChange={(e) => set("name", e.target.value)}
-              placeholder="Linen Wrap Dress"
-            />
-          </label>
-
-          <label>
-            Description
-            <textarea
-              rows={3}
-              value={form.description}
-              onChange={(e) => set("description", e.target.value)}
-            />
-          </label>
-
-          <div className="admin__row">
-            <label>
-              Price (₹)*
-              <input
-                required
-                type="number"
-                min={0}
-                value={form.price}
-                onChange={(e) => set("price", e.target.value)}
-              />
-            </label>
-            <label>
-              Compare-at (₹)
-              <input
-                type="number"
-                min={0}
-                value={form.compareAtPrice}
-                onChange={(e) => set("compareAtPrice", e.target.value)}
-              />
-            </label>
-          </div>
-
-          <div className="admin__row">
-            <label>
-              Category*
-              <select
-                value={form.category}
-                onChange={(e) => set("category", e.target.value)}
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Type
-              <input
-                list="subcats"
-                value={form.subcategory}
-                onChange={(e) => set("subcategory", e.target.value)}
-                placeholder="e.g. Dresses"
-              />
-              <datalist id="subcats">
-                {subcategoriesFor(form.category).map((s) => (
-                  <option key={s} value={s} />
-                ))}
-              </datalist>
-            </label>
-          </div>
-
-          {/* ---- Images ---- */}
-          <div className="admin__images">
-            <span className="admin__label">Images* ({form.images.length})</span>
-
-            {form.images.length > 0 && (
-              <div className="admin__thumbs">
-                {form.images.map((src, i) => (
-                  <div key={i} className="admin__thumb">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={`image ${i + 1}`} />
-                    {i === 0 && <span className="admin__thumb-main">Main</span>}
-                    <div className="admin__thumb-ctrl">
-                      <button type="button" onClick={() => moveImage(i, -1)} title="Move left" disabled={i === 0}>
-                        ‹
-                      </button>
-                      <button type="button" onClick={() => removeImage(i)} title="Remove" className="admin__thumb-del">
-                        ✕
-                      </button>
-                      <button type="button" onClick={() => moveImage(i, 1)} title="Move right" disabled={i === form.images.length - 1}>
-                        ›
-                      </button>
-                    </div>
-                  </div>
-                ))}
+    <main className="crm">
+      <aside className="crm__sidebar">
+        <div className="crm__brand">
+          <span className="crm__mark" aria-hidden="true">I</span>
+          <div><strong>Imora by Sini</strong><small>Store admin</small></div>
+        </div>
+        <nav aria-label="Admin sections">
+          {sections.map((item) => <button key={item} type="button"
+            aria-pressed={section === item} onClick={() => setSection(item)}>
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+              <path d={sectionIcons[item]} />
+            </svg>
+            {item}
+          </button>)}
+        </nav>
+        {!localAccess && <div className="crm__session"><SignOut /></div>}
+      </aside>
+      <div className="crm__content">
+        <header className="crm__header"><h1>{section}</h1><p>{sectionDetails[section]}</p></header>
+        <div hidden={section !== "Orders"}><OrderList admin /></div>
+        <div hidden={section !== "Store content"}><BannersAdmin /><AnnouncementsAdmin /></div>
+        <div hidden={section !== "Products"}>
+          <div className="admin__layout">
+            {/* ---- Add / edit product ---- */}
+            <form className="admin__form" onSubmit={submit} ref={formTop}>
+              <div className="admin__form-head">
+                <h2>{editingId ? "Edit product" : "Add product"}</h2>
+                {editingId && (
+                  <button type="button" className="admin__cancel" onClick={resetForm}>
+                    Cancel edit
+                  </button>
+                )}
               </div>
-            )}
 
-            <div className="admin__url-add">
-              <input
-                type="url"
-                placeholder="Paste image URL…"
-                value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addUrl();
-                  }
-                }}
-              />
-              <button type="button" className="btn btn--light" onClick={addUrl}>
-                Add
-              </button>
-            </div>
-
-            <div className="admin__upload">
-              <input
-                ref={fileInput}
-                id="cloud-upload"
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={onFiles}
-                disabled={!cloudinaryConfigured || uploading}
-                hidden
-              />
-              <label htmlFor="cloud-upload" className={`btn btn--dark ${!cloudinaryConfigured ? "btn--disabled" : ""}`}>
-                {uploading ? "Uploading…" : "⬆ Upload from device"}
-              </label>
-              {!cloudinaryConfigured && (
-                <span className="admin__upload-hint">
-                  Set Cloudinary env vars to enable device uploads. URL paste works now.
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="admin__row">
-            <label>
-              Rating (0–5)
-              <input
-                type="number"
-                min={0}
-                max={5}
-                step={0.1}
-                value={form.rating}
-                onChange={(e) => set("rating", e.target.value)}
-              />
-            </label>
-            <div className="admin__checks">
-              <label className="admin__check">
+              <label>
+                Name*
                 <input
-                  type="checkbox"
-                  checked={form.inStock}
-                  onChange={(e) => set("inStock", e.target.checked)}
+                  required
+                  value={form.name}
+                  onChange={(e) => set("name", e.target.value)}
+                  placeholder="Linen Wrap Dress"
                 />
-                In stock
               </label>
-              <label className="admin__check">
-                <input
-                  type="checkbox"
-                  checked={form.featured}
-                  onChange={(e) => set("featured", e.target.checked)}
+
+              <label>
+                Description
+                <textarea
+                  rows={3}
+                  value={form.description}
+                  onChange={(e) => set("description", e.target.value)}
                 />
-                Featured
               </label>
-            </div>
-          </div>
 
-          <button className="btn btn--dark btn--full" disabled={saving || uploading}>
-            {saving
-              ? "Saving…"
-              : editingId
-                ? "Save changes"
-                : "Add product"}
-          </button>
+              <div className="admin__row">
+                <label>
+                  Price (₹)*
+                  <input
+                    required
+                    type="number"
+                    min={0}
+                    value={form.price}
+                    onChange={(e) => set("price", e.target.value)}
+                  />
+                </label>
+                <label>
+                  Compare-at (₹)
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.compareAtPrice}
+                    onChange={(e) => set("compareAtPrice", e.target.value)}
+                  />
+                </label>
+              </div>
 
-          {message && (
-            <p className={`admin__msg admin__msg--${message.type}`}>{message.text}</p>
-          )}
-        </form>
+              <div className="admin__row">
+                <label>
+                  Category*
+                  <select
+                    value={form.category}
+                    onChange={(e) => set("category", e.target.value)}
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Type
+                  <input
+                    list="subcats"
+                    value={form.subcategory}
+                    onChange={(e) => set("subcategory", e.target.value)}
+                    placeholder="e.g. Dresses"
+                  />
+                  <datalist id="subcats">
+                    {subcategoriesFor(form.category).map((s) => (
+                      <option key={s} value={s} />
+                    ))}
+                  </datalist>
+                </label>
+              </div>
 
-        {/* ---- Existing products ---- */}
-        <section className="admin__list">
-          <h2>Products ({products.length})</h2>
-          {loadingList ? (
-            <p>Loading…</p>
-          ) : products.length === 0 ? (
-            <p>No products yet. Add your first one on the left.</p>
-          ) : (
-            <ul>
-              {products.map((p) => (
-                <li key={p._id} className={`admin-item ${editingId === p._id ? "admin-item--editing" : ""}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.images[0]} alt={p.name} />
-                  <div className="admin-item__info">
-                    <strong>{p.name}</strong>
-                    <span>
-                      {formatINR(p.price)} · {p.category}
-                      {p.subcategory ? ` / ${p.subcategory}` : ""}
-                      {` · ${p.images.length} img`}
-                      {!p.inStock && " · sold out"}
-                      {p.featured && " · ★featured"}
+              {/* ---- Images ---- */}
+              <div className="admin__images">
+                <span className="admin__label">Images* ({form.images.length})</span>
+
+                {form.images.length > 0 && (
+                  <div className="admin__thumbs">
+                    {form.images.map((src, i) => (
+                      <div key={i} className="admin__thumb">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt={`image ${i + 1}`} />
+                        {i === 0 && <span className="admin__thumb-main">Main</span>}
+                        <div className="admin__thumb-ctrl">
+                          <button type="button" onClick={() => moveImage(i, -1)} title="Move left" disabled={i === 0}>
+                            ‹
+                          </button>
+                          <button type="button" onClick={() => removeImage(i)} title="Remove" className="admin__thumb-del">
+                            ✕
+                          </button>
+                          <button type="button" onClick={() => moveImage(i, 1)} title="Move right" disabled={i === form.images.length - 1}>
+                            ›
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="admin__url-add">
+                  <input
+                    type="url"
+                    placeholder="Paste image URL…"
+                    value={urlInput}
+                    onChange={(e) => setUrlInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addUrl();
+                      }
+                    }}
+                  />
+                  <button type="button" className="btn btn--light" onClick={addUrl}>
+                    Add
+                  </button>
+                </div>
+
+                <div className="admin__upload">
+                  <input
+                    ref={fileInput}
+                    id="cloud-upload"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={onFiles}
+                    disabled={!cloudinaryConfigured || uploading}
+                    hidden
+                  />
+                  <label htmlFor="cloud-upload" className={`btn btn--dark ${!cloudinaryConfigured ? "btn--disabled" : ""}`}>
+                    {uploading ? "Uploading…" : "⬆ Upload from device"}
+                  </label>
+                  {!cloudinaryConfigured && (
+                    <span className="admin__upload-hint">
+                      Set Cloudinary env vars to enable device uploads. URL paste works now.
                     </span>
-                  </div>
-                  <div className="admin-item__actions">
-                    <button className="admin-item__edit" onClick={() => startEdit(p)}>
-                      Edit
-                    </button>
-                    <button className="admin-item__del" onClick={() => del(p._id)}>
-                      Delete
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                  )}
+                </div>
+              </div>
+
+              <div className="admin__row">
+                <label>
+                  Rating (0–5)
+                  <input
+                    type="number"
+                    min={0}
+                    max={5}
+                    step={0.1}
+                    value={form.rating}
+                    onChange={(e) => set("rating", e.target.value)}
+                  />
+                </label>
+                <div className="admin__checks">
+                  <label className="admin__check">
+                    <input
+                      type="checkbox"
+                      checked={form.inStock}
+                      onChange={(e) => set("inStock", e.target.checked)}
+                    />
+                    In stock
+                  </label>
+                  <label className="admin__check">
+                    <input
+                      type="checkbox"
+                      checked={form.featured}
+                      onChange={(e) => set("featured", e.target.checked)}
+                    />
+                    Featured
+                  </label>
+                </div>
+              </div>
+
+              <button className="btn btn--dark btn--full" disabled={saving || uploading}>
+                {saving
+                  ? "Saving…"
+                  : editingId
+                    ? "Save changes"
+                    : "Add product"}
+              </button>
+
+              {message && (
+                <p className={`admin__msg admin__msg--${message.type}`}>{message.text}</p>
+              )}
+            </form>
+
+            {/* ---- Existing products ---- */}
+            <section className="admin__list">
+              <h2>Products ({products.length})</h2>
+              {loadingList ? (
+                <p>Loading…</p>
+              ) : products.length === 0 ? (
+                <p>No products yet. Add your first one on the left.</p>
+              ) : (
+                <ul>
+                  {products.map((p) => (
+                    <li key={p._id} className={`admin-item ${editingId === p._id ? "admin-item--editing" : ""}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={p.images[0]} alt={p.name} />
+                      <div className="admin-item__info">
+                        <strong>{p.name}</strong>
+                        <span>
+                          {formatINR(p.price)} · {p.category}
+                          {p.subcategory ? ` / ${p.subcategory}` : ""}
+                          {` · ${p.images.length} img`}
+                          {!p.inStock && " · sold out"}
+                          {p.featured && " · ★featured"}
+                        </span>
+                      </div>
+                      <div className="admin-item__actions">
+                        <button className="admin-item__edit" onClick={() => startEdit(p)}>
+                          Edit
+                        </button>
+                        <button className="admin-item__del" onClick={() => del(p._id)}>
+                          Delete
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        </div>
       </div>
     </main>
   );

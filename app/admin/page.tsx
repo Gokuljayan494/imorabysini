@@ -1,8 +1,17 @@
-import { readSession } from "@/lib/auth";
+import { localAdminEnabled, readSession } from "@/lib/auth";
 import SignIn from "@/components/SignIn";
 import AdminDashboard from "./AdminDashboard";
 
 export default async function AdminPage() {
-  return (await readSession())?.role === "admin" ?
-    <AdminDashboard /> : <main className="page-wrap purchase-page"><h1>Admin</h1><SignIn admin /></main>;
+  const localAccess = await localAdminEnabled();
+  if (localAccess || (await readSession())?.role === "admin") {
+    return <AdminDashboard localAccess={localAccess} />;
+  }
+  return <main className="crm-login">
+    <div className="crm-login__card">
+      <p>Imora by Sini</p>
+      <h1>Admin workspace</h1>
+      <SignIn admin />
+    </div>
+  </main>;
 }

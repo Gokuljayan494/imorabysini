@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Schema, model, models } from "mongoose";
 
 const deriveKey = promisify(scrypt);
@@ -85,4 +85,18 @@ export async function readSession(): Promise<Session | null> {
 
 export async function clearSession() {
   (await cookies()).delete(cookieName);
+}
+
+export async function localAdminEnabled() {
+  if (process.env.NODE_ENV !== "development" || process.env.LOCAL_ADMIN_ACCESS !== "1") return false;
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("host") ?? "";
+  const origin = requestHeaders.get("origin");
+  return /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host) &&
+    requestHeaders.get("sec-fetch-site") !== "cross-site" &&
+    (!origin || origin === `http://${host}` || origin === `https://${host}`);
+}
+
+export async function hasAdminAccess() {
+  return (await readSession())?.role === "admin" || await localAdminEnabled();
 }

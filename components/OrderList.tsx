@@ -23,14 +23,15 @@ function OrderSummary({ order }: { order: Order }) {
 
 export function OrderList({ admin = false }: { admin?: boolean }) {
   const [page, setPage] = useState(1);
-  const [result, setResult] = useState<{ orders: Order[]; page: number; pages: number }>();
+  const [result, setResult] = useState<{ orders: Order[]; page: number; pages: number; total: number }>();
+  const [selectedReference, setSelectedReference] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState("");
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`/api/orders?page=${page}`, { signal: controller.signal }).then(async (response) => {
+    fetch(`/api/orders?page=${page}${admin ? "&admin=1" : ""}`, { signal: controller.signal }).then(async (response) => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       if (!controller.signal.aborted) setResult(data);
@@ -38,7 +39,7 @@ export function OrderList({ admin = false }: { admin?: boolean }) {
       if (!controller.signal.aborted) setError(error.message);
     });
     return () => controller.abort();
-  }, [page, revision]);
+  }, [admin, page, revision]);
 
   async function update(event: FormEvent<HTMLFormElement>, order: Order) {
     event.preventDefault();
@@ -61,27 +62,86 @@ export function OrderList({ admin = false }: { admin?: boolean }) {
     }
   }
 
+  const refresh = () => { setError(""); setRevision(revision + 1); };
+  const pagination = result && <Pagination page={result.page} pages={result.pages} label="Order pages"
+    change={(next) => { setResult(undefined); setError(""); setSelectedReference(""); setPage(next); }} />;
+  const selected = result?.orders.find((order) => order.reference === selectedReference);
+
+  if (admin) return <section className="crm-orders" aria-label="Orders collection">
+    <div className="crm-orders__summary">
+      <div className="crm-orders__title">
+        <h2>All orders</h2>
+        {result && <span className="crm-orders__count" aria-label={`${result.total} total orders`}>{result.total}</span>}
+      </div>
+      <button type="button" className="btn btn--light" onClick={refresh}>Refresh<span aria-hidden="true">↻</span></button>
+    </div>
+    {error && !result && <div className="crm-orders__state" role="alert">
+      <strong>Couldn’t load orders</strong><p>{error}</p>
+      <button type="button" className="btn btn--light" onClick={refresh}>Try again</button>
+    </div>}
+    {error && result && <p className="crm-orders__error" role="alert">{error}</p>}
+    {!result && !error && <div className="crm-orders__state" role="status">Loading orders…</div>}
+    {result?.orders.length === 0 && <div className="crm-orders__state">
+      <strong>No orders yet</strong><p>Orders will appear here when customers check out.</p>
+    </div>}
+    {!!result?.orders.length && <div className="crm-orders__scroll" tabIndex={0} aria-label="Order table">
+      <table className="crm-orders__table">
+        <thead><tr>{["Order", "Customer", "Date", "Total", "Payment", "Fulfillment"].map((label) =>
+          <th key={label} scope="col">{label}</th>)}</tr></thead>
+        <tbody>{result.orders.map((order) => <tr key={order.reference} data-selected={selectedReference === order.reference}>
+          <td><button type="button" className="crm-orders__reference" aria-expanded={selectedReference === order.reference}
+            aria-label={`View order ${order.reference}`}
+            onClick={() => setSelectedReference(selectedReference === order.reference ? "" : order.reference)}>
+            {order.reference.length > 12 ? `#${order.reference.slice(-8)}` : order.reference}
+          </button></td>
+          <td>{order.name || "—"}</td>
+          <td>{new Date(order.createdAt).toLocaleDateString("en-IN")}</td>
+          <td>{formatINR(order.amount / 100)}</td>
+          <td><span className="crm-status" data-paid={order.paymentStatus === "Paid"}>{order.paymentStatus}</span></td>
+          <td>{order.fulfillmentStatus}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>}
+    {pagination}
+    {selected && <section className="crm-order-detail" aria-label="Order details">
+      <header>
+        <div><h2>Order details</h2><p>{selected.reference}</p></div>
+        <button type="button" className="btn btn--light" onClick={() => setSelectedReference("")}>Close</button>
+      </header>
+      <div className="crm-order-detail__grid">
+        <div>
+          <h3>Customer &amp; delivery</h3>
+          <p>{selected.name}<br />{selected.email}<br />{selected.phone}</p>
+          <p className="checkout-address">{selected.address}</p>
+          {selected.instructions && <p className="checkout-address"><strong>Special instructions</strong><br />{selected.instructions}</p>}
+        </div>
+        <div>
+          <h3>Items &amp; payment</h3>
+          <ul>{selected.items.map((item) => <li key={item.productId}>
+            {item.name} × {item.quantity} · {formatINR(item.unitAmount * item.quantity / 100)}
+          </li>)}</ul>
+          <p><strong>{formatINR(selected.amount / 100)}</strong> · {selected.paymentStatus}</p>
+          {selected.razorpayPaymentId && <p>Payment ID {selected.razorpayPaymentId}</p>}
+        </div>
+      </div>
+      {selected.paymentStatus === "Paid" && <form onSubmit={(event) => update(event, selected)} className="order-status-form">
+        <label>Order status <select name="status" key={`${selected.reference}:${selected.fulfillmentStatus}`} defaultValue={selected.fulfillmentStatus} disabled={Boolean(saving)}>
+          {fulfillmentStatuses.map((status) => <option key={status}>{status}</option>)}
+        </select></label>
+        <button className="btn btn--dark" disabled={Boolean(saving)}>{saving === selected.reference ? "Saving…" : "Save status"}</button>
+      </form>}
+    </section>}
+  </section>;
+
   return <section className="order-list">
-    <h2>{admin ? "Orders" : "Your orders"}</h2>
-    {error && <p role="alert">{error} <button type="button" onClick={() => { setError(""); setRevision(revision + 1); }}>Refresh orders</button></p>}
+    <h2>Your orders</h2>
+    {error && <p role="alert">{error} <button type="button" onClick={refresh}>Refresh orders</button></p>}
     {!error && !result && <p role="status">Loading orders…</p>}
     {result?.orders.length === 0 && <p>No orders yet.</p>}
     {result?.orders.map((order) => <article className="order-card" key={order.reference}>
       <OrderSummary order={order} />
-      {admin && <>
-        <p>{order.name} · {order.email} · {order.phone}</p>
-        <p className="checkout-address">{order.address}</p>
-        {order.instructions && <p className="checkout-address"><strong>Special instructions</strong><br />{order.instructions}</p>}
-        {order.razorpayPaymentId && <p>Payment ID {order.razorpayPaymentId}</p>}
-        {order.paymentStatus === "Paid" && <form onSubmit={(event) => update(event, order)} className="order-status-form">
-          <label>Order status <select name="status" key={order.fulfillmentStatus} defaultValue={order.fulfillmentStatus} disabled={Boolean(saving)}>
-            {fulfillmentStatuses.map((status) => <option key={status}>{status}</option>)}
-          </select></label>
-          <button className="btn btn--dark" disabled={Boolean(saving)}>{saving === order.reference ? "Saving…" : "Save status"}</button>
-        </form>}
-      </>}
     </article>)}
-    {result && <Pagination page={result.page} pages={result.pages} label="Order pages" change={(next) => { setResult(undefined); setError(""); setPage(next); }} />}
+    {pagination}
   </section>;
 }
 

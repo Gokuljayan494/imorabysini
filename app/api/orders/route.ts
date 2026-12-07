@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { acceptsBrowserRequest, readSession } from "@/lib/auth";
+import { acceptsBrowserRequest, hasAdminAccess, localAdminEnabled, readSession } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Order } from "@/lib/models/Order";
 import { customerOrderFields, legacyReferencePattern, referencePattern } from "@/lib/order-tracking";
@@ -9,18 +9,21 @@ const limit = 10;
 
 export async function GET(req: Request) {
   const session = await readSession();
-  if (!session) return NextResponse.json({ error: "Sign in to see your orders." }, { status: 401 });
+  const params = new URL(req.url).searchParams;
+  const admin = session?.role === "admin" || (params.get("admin") === "1" && await localAdminEnabled());
+  const customerId = session?.role === "customer" ? session.id : undefined;
+  if (!admin && !customerId) return NextResponse.json({ error: "Sign in to see your orders." }, { status: 401 });
   try {
     await connectToDatabase();
-    const query = session.role === "admin" ? {} : { customerId: session.id };
+    const query = admin ? {} : { customerId };
     const total = await Order.countDocuments(query);
     const pages = Math.max(1, Math.ceil(total / limit));
-    const requested = Number(new URL(req.url).searchParams.get("page"));
+    const requested = Number(params.get("page"));
     const page = Number.isSafeInteger(requested) ? Math.min(pages, Math.max(1, requested)) : 1;
     const orders = await Order.find(query)
-      .select(session.role === "admin" ? customerOrderFields + " name email phone address instructions razorpayPaymentId" : customerOrderFields)
+      .select(admin ? customerOrderFields + " name email phone address instructions razorpayPaymentId" : customerOrderFields)
       .sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean();
-    return NextResponse.json({ orders, page, pages });
+    return NextResponse.json({ orders, page, pages, total });
   } catch {
     return NextResponse.json({ error: "Orders are currently unavailable." }, { status: 503 });
   }
@@ -43,7 +46,7 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  if (!acceptsBrowserRequest(req) || (await readSession())?.role !== "admin") {
+  if (!acceptsBrowserRequest(req) || !await hasAdminAccess()) {
     return NextResponse.json({ error: "Admin sign-in required." }, { status: 403 });
   }
   const body = await req.json().catch(() => null);

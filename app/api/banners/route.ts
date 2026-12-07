@@ -1,4 +1,4 @@
-import { readSession } from "@/lib/auth";
+import { hasAdminAccess } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Setting } from "@/lib/models/Setting";
@@ -25,7 +25,7 @@ export async function GET() {
 
 // PUT /api/banners — replace the banner list (admin)
 export async function PUT(req: Request) {
-  if ((await readSession())?.role !== "admin") {
+  if (!await hasAdminAccess()) {
     return NextResponse.json({ error: "Admin sign-in required." }, { status: 403 });
   }
   if (!HAS_DB) {
