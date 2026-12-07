@@ -21,7 +21,11 @@ interface CartContextValue {
   items: CartItem[];
   count: number;
   total: number;
-  add: (item: Omit<CartItem, "qty">, qty?: number) => void;
+  drawerOpen: boolean;
+  addedItem: string;
+  openDrawer: () => void;
+  closeDrawer: () => void;
+  add: (item: Omit<CartItem, "qty">, qty?: number, showDrawer?: boolean) => void;
   remove: (id: string) => void;
   setQty: (id: string, qty: number) => void;
   clear: () => void;
@@ -32,6 +36,8 @@ const STORAGE_KEY = "anora_cart_v1";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [addedItem, setAddedItem] = useState("");
   const [hydrated, setHydrated] = useState(false);
 
   // Load once on mount (client only — avoids SSR/localStorage mismatch).
@@ -62,7 +68,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       count,
       total,
-      add: (item, qty = 1) =>
+      drawerOpen,
+      addedItem,
+      openDrawer: () => { setAddedItem(""); setDrawerOpen(true); },
+      closeDrawer: () => setDrawerOpen(false),
+      add: (item, qty = 1, showDrawer = true) => {
+        if (showDrawer) {
+          setAddedItem(item.name);
+          setDrawerOpen(true);
+        }
         setItems((prev) => {
           const found = prev.find((p) => p.id === item.id);
           if (found)
@@ -70,7 +84,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
               p.id === item.id ? { ...p, qty: p.qty + qty } : p
             );
           return [...prev, { ...item, qty }];
-        }),
+        });
+      },
       remove: (id) => setItems((prev) => prev.filter((p) => p.id !== id)),
       setQty: (id, qty) =>
         setItems((prev) =>
@@ -80,7 +95,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ),
       clear: () => setItems([]),
     };
-  }, [items]);
+  }, [items, drawerOpen, addedItem]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

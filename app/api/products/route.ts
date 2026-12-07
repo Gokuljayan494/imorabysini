@@ -1,3 +1,4 @@
+import { readSession } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product, type ProductJSON } from "@/lib/models/Product";
@@ -41,12 +42,19 @@ function slugify(input: string): string {
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
 
-  // Demo mode: no database configured → serve filtered sample data.
+  const requestedPage = Number(searchParams.get("page"));
+  const requestedLimit = Number(searchParams.get("limit"));
+  const limit = requestedLimit > 0 && Number.isSafeInteger(requestedLimit) ? Math.min(requestedLimit, 200) : 100;
+  const paginate = (total: number) => {
+    const pages = Math.max(1, Math.ceil(total / limit));
+    const page = Number.isSafeInteger(requestedPage) ? Math.max(1, Math.min(pages, requestedPage)) : 1;
+    return { total, pages, page, offset: (page - 1) * limit };
+  };
+
   if (!HAS_DB) {
-    return NextResponse.json({
-      products: filterSampleProducts(searchParams),
-      demo: true,
-    });
+    const matches = filterSampleProducts(searchParams);
+    const { offset, ...pagination } = paginate(matches.length);
+    return NextResponse.json({ products: matches.slice(offset, offset + limit), ...pagination, demo: true });
   }
 
   try {
@@ -90,10 +98,9 @@ export async function GET(req: Request) {
     else if (sort === "price_desc") sortSpec = { price: -1 };
     else if (sort === "rating") sortSpec = { rating: -1 };
 
-    const limit = Math.min(Number(searchParams.get("limit")) || 100, 200);
-
-    const docs = await Product.find(filter).sort(sortSpec).limit(limit).lean();
-    return NextResponse.json({ products: docs.map(serialize) });
+    const { offset, ...pagination } = paginate(await Product.countDocuments(filter));
+    const docs = await Product.find(filter).sort({ ...sortSpec, _id: -1 }).skip(offset).limit(limit).lean();
+    return NextResponse.json({ products: docs.map(serialize), ...pagination });
   } catch (err) {
     console.error("[GET /api/products]", err);
     return NextResponse.json(
@@ -105,6 +112,9 @@ export async function GET(req: Request) {
 
 // POST /api/products  — create a product (admin form)
 export async function POST(req: Request) {
+  if ((await readSession())?.role !== "admin") {
+    return NextResponse.json({ error: "Admin sign-in required." }, { status: 403 });
+  }
   if (!HAS_DB) {
     return NextResponse.json(
       {

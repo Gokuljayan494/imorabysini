@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
+import CartDrawer from "@/components/CartDrawer";
 import SiteHeader from "@/components/SiteHeader";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import { getAnnouncements } from "@/lib/getAnnouncements";
@@ -16,7 +17,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Imora by Sini — Sustainably Stylish",
   description:
-    "Curated clothes, accessories and jewellery. Enquire and order over WhatsApp.",
+    "Curated clothes, accessories and jewellery. Shop online and track your order.",
 };
 
 // Render per-request so admin-edited campaign bar & products are always fresh.
@@ -34,6 +35,7 @@ export default async function RootLayout({
         <CartProvider>
           <AnnouncementBar items={announcements} />
           <SiteHeader />
+          <CartDrawer announcement={announcements[0]} />
           {children}
           <footer className="site-footer">
             <div className="site-footer__trust">
@@ -53,8 +55,8 @@ export default async function RootLayout({
                   />
                 </svg>
                 <div>
-                  <strong>WhatsApp Enquiry</strong>
-                  <span>Order &amp; ask on WhatsApp</span>
+                  <strong>Online Checkout</strong>
+                  <span>Pay with Razorpay</span>
                 </div>
               </div>
               <div className="trust__item">
@@ -144,13 +146,14 @@ export default async function RootLayout({
               <div className="site-footer__col">
                 <h4>Help</h4>
                 <a href="/cart">Your Cart</a>
-                <a href="/store">Track an enquiry</a>
+                <a href="/track-order">Track an order</a>
+                <a href="/account">My account</a>
                 <a href="/store">Returns</a>
               </div>
               <div className="site-footer__col">
-                <h4>Get in touch</h4>
+                <h4>Order updates</h4>
                 <p className="site-footer__note">
-                  Questions? Message us on WhatsApp — we reply fast.
+                  Use your order ID to see delivery updates.
                 </p>
               </div>
             </div>

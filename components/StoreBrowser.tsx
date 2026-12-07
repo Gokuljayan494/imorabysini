@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Pagination from "@/components/Pagination";
 import ProductCard from "@/components/ProductCard";
 import { CATEGORIES, subcategoriesFor } from "@/lib/categories";
 import type { ProductJSON } from "@/lib/models/Product";
@@ -27,45 +28,46 @@ export default function StoreBrowser() {
   const [products, setProducts] = useState<ProductJSON[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ page: 1, pages: 1 });
 
   // Keep local category in sync when the URL changes (e.g. header nav click).
   useEffect(() => {
+    setPage(1);
     setCategory(params.get("category") || "");
     setSubcategory("");
   }, [params]);
 
-  const fetchProducts = useCallback(async () => {
+  useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
     setError("");
-    const sp = new URLSearchParams();
-    if (category) sp.set("category", category);
-    if (subcategory) sp.set("subcategory", subcategory);
-    if (q.trim()) sp.set("q", q.trim());
-    if (maxPrice) sp.set("maxPrice", maxPrice);
-    if (inStockOnly) sp.set("inStock", "true");
-    if (sort !== "new") sp.set("sort", sort);
-    try {
-      const res = await fetch(`/api/products?${sp.toString()}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to load");
-      setProducts(data.products || []);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load products.");
-      setProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [category, subcategory, q, maxPrice, inStockOnly, sort]);
-
-  // Debounce so typing in the search box doesn't fire a request per keystroke.
-  useEffect(() => {
-    if (debounce.current) clearTimeout(debounce.current);
-    debounce.current = setTimeout(fetchProducts, 250);
+    const timer = setTimeout(async () => {
+      const sp = new URLSearchParams({ page: String(page), limit: "12" });
+      if (category) sp.set("category", category);
+      if (subcategory) sp.set("subcategory", subcategory);
+      if (q.trim()) sp.set("q", q.trim());
+      if (maxPrice) sp.set("maxPrice", maxPrice);
+      if (inStockOnly) sp.set("inStock", "true");
+      if (sort !== "new") sp.set("sort", sort);
+      try {
+        const res = await fetch("/api/products?" + sp, { signal: controller.signal });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load products.");
+        if (controller.signal.aborted) return;
+        setProducts(data.products);
+        setPagination({ page: data.page, pages: data.pages });
+      } catch (error) {
+        if (!controller.signal.aborted) setError(error instanceof Error ? error.message : "Failed to load products.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 250);
     return () => {
-      if (debounce.current) clearTimeout(debounce.current);
+      clearTimeout(timer);
+      controller.abort();
     };
-  }, [fetchProducts]);
+  }, [category, subcategory, q, maxPrice, inStockOnly, sort, page]);
 
   const subOptions = useMemo(
     () => (category ? subcategoriesFor(category) : []),
@@ -73,6 +75,7 @@ export default function StoreBrowser() {
   );
 
   function selectCategory(slug: string) {
+    setPage(1);
     setCategory(slug);
     setSubcategory("");
     // Reflect in URL without a full navigation (shareable, back-button friendly).
@@ -113,13 +116,13 @@ export default function StoreBrowser() {
           type="search"
           placeholder="Search products…"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => { setPage(1); setQ(e.target.value); }}
         />
         {subOptions.length > 0 && (
           <select
             className="control"
             value={subcategory}
-            onChange={(e) => setSubcategory(e.target.value)}
+            onChange={(e) => { setPage(1); setSubcategory(e.target.value); }}
           >
             <option value="">All types</option>
             {subOptions.map((s) => (
@@ -132,7 +135,7 @@ export default function StoreBrowser() {
         <select
           className="control"
           value={sort}
-          onChange={(e) => setSort(e.target.value)}
+          onChange={(e) => { setPage(1); setSort(e.target.value); }}
         >
           {SORTS.map((s) => (
             <option key={s.value} value={s.value}>
@@ -146,13 +149,13 @@ export default function StoreBrowser() {
           min={0}
           placeholder="Max ₹"
           value={maxPrice}
-          onChange={(e) => setMaxPrice(e.target.value)}
+          onChange={(e) => { setPage(1); setMaxPrice(e.target.value); }}
         />
         <label className="control control--check">
           <input
             type="checkbox"
             checked={inStockOnly}
-            onChange={(e) => setInStockOnly(e.target.checked)}
+            onChange={(e) => { setPage(1); setInStockOnly(e.target.checked); }}
           />
           In stock
         </label>
@@ -176,6 +179,7 @@ export default function StoreBrowser() {
           ))}
         </div>
       )}
+      {!loading && !error && <Pagination {...pagination} change={setPage} label="Product pages" />}
     </div>
   );
 }

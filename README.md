@@ -1,42 +1,35 @@
-# Imora by Sini — Sustainable fashion store
+# Imora by Sini
 
-Next.js 15 (App Router) + MongoDB storefront. Browse by category, search & filter,
-add to cart, and enquire over **WhatsApp**. No customer login, no online payment
-(WhatsApp enquiry is phase 1).
-
-## Stack
-- **Next.js 15** (App Router, TypeScript) — deploys to Vercel as-is
-- **MongoDB + Mongoose** — category-wise `Product` schema
-- **localStorage cart** — no login needed
-- Product images are **URLs** (Unsplash/Cloudinary/etc.), pasted in the admin panel
-
-## Pages
-| Route      | What it does                                                        |
-|------------|---------------------------------------------------------------------|
-| `/`        | Home — hero, category cards, featured picks                         |
-| `/store`   | All products; category tabs + search + type/price/stock filters     |
-| `/cart`    | Cart + **Enquire on WhatsApp** (pre-fills the order message)        |
-| `/admin`   | Add / list / delete products (image via URL). **No auth yet.**      |
-
-## Categories
-Fixed main categories: **Clothes, Accessories, Jewellery** (+ free-text subcategory
-per product). Edit them in `lib/categories.ts`.
+Next.js storefront for clothes, accessories, and jewellery. The store supports search, category filters, sorting, and pagination.
 
 ## Local setup
-1. `npm install`
-2. Copy `.env.example` → `.env.local` and fill in:
-   - `MONGODB_URI` — a MongoDB Atlas connection string (free tier is fine)
-   - `NEXT_PUBLIC_WHATSAPP_NUMBER` — country code + number, no `+` (e.g. `919876543210`)
-3. (optional) `node scripts/seed.mjs` to load 8 sample products
-4. `npm run dev` → http://localhost:3000
 
-## Deploy to Vercel
-1. Push this folder to a Git repo and import it in Vercel.
-2. In **Project → Settings → Environment Variables**, add:
-   - `MONGODB_URI`
-   - `NEXT_PUBLIC_WHATSAPP_NUMBER`
-3. In MongoDB Atlas → **Network Access**, allow `0.0.0.0/0` (Vercel IPs are dynamic).
-4. Deploy. That's it.
+1. Run `npm install`.
+2. Copy `.env.example` to `.env.local`. Set `MONGODB_URI` to an Anora database.
+3. Generate `SESSION_SECRET` with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Set `ADMIN_EMAIL` and an `ADMIN_PASSWORD` of at least 16 characters.
+4. Optionally load sample products with `npm run seed`.
+5. Run `npm run dev` and open http://localhost:3000.
 
-## Phase 2 ideas
-Online payment (Razorpay/Stripe), order history, admin login, product detail pages.
+With no MongoDB connection configured, the storefront uses sample products. Accounts and purchases require MongoDB.
+
+The temporary storefront preview lock is enabled by default. Set `STORE_PREVIEW_PASSWORD`
+to change its password, or set it to `off` and redeploy to open the store.
+
+## Orders and checkout
+
+- `/checkout` accepts delivery details from guests and signed-in customers.
+- `/account` supports registration, sign-in, sign-out, and history for orders placed while signed in.
+- `/track-order` accepts the order ID for new guest orders. Guests should save the ID shown at checkout. Creating an account later does not automatically attach guest orders.
+- `/admin` requires the configured admin credentials. The Orders list is paginated. Paid orders can be marked Processing, Shipped, Out for delivery, Delivered, or Cancelled. Cancelling changes fulfilment status only. Process refunds separately in Razorpay.
+
+## Razorpay setup
+
+Leave the Razorpay variables empty to disable payment. Add Test Mode credentials to `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` when ready. Configure automatic capture in Razorpay. Add an HTTPS webhook at `/api/razorpay/webhook` for the `payment.captured` event, and set `RAZORPAY_WEBHOOK_SECRET` to the same webhook secret. Set these variables on the server for each environment.
+
+Before going live, complete a Test Mode payment and confirm the order shows Paid via the checkout callback and webhook. Use separate credentials and webhook settings for Live Mode.
+
+Cloudinary variables in `.env.example` are optional and enable product image uploads in admin.
+
+## Tests
+
+Run `npm run test:orders` to build the app and test account access, guest tracking, checkout, payment verification, delivery updates, and pagination. The suite uses a temporary MongoDB instance and a simulated Razorpay API. The first run may download a MongoDB binary.

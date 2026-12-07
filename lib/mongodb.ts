@@ -43,7 +43,10 @@ export async function connectToDatabase() {
         // Keep pool small — serverless functions are short-lived.
         maxPoolSize: 5,
       })
-      .then((m) => m);
+      .catch((error) => {
+        cached.promise = null;
+        throw error;
+      });
   }
 
   cached.conn = await cached.promise;

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
-import { formatINR, whatsappEnquiryLink } from "@/lib/format";
+import { formatINR } from "@/lib/format";
 import type { ProductJSON } from "@/lib/models/Product";
 
 export default function ProductDetail({ product }: { product: ProductJSON }) {
@@ -21,7 +21,7 @@ export default function ProductDetail({ product }: { product: ProductJSON }) {
         )
       : 0;
 
-  function handleAdd() {
+  function handleAdd(showDrawer = true) {
     add(
       {
         id: product._id,
@@ -29,16 +29,12 @@ export default function ProductDetail({ product }: { product: ProductJSON }) {
         price: product.price,
         image: images[0],
       },
-      qty
+      qty,
+      showDrawer
     );
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);
   }
-
-  const waLink = whatsappEnquiryLink(
-    [{ name: product.name, price: product.price, qty }],
-    { note: `Product enquiry (qty ${qty})` }
-  );
 
   return (
     <div className="pdp">
@@ -115,19 +111,12 @@ export default function ProductDetail({ product }: { product: ProductJSON }) {
         <div className="pdp__actions">
           <button
             className={`btn btn--dark btn--lg ${added ? "btn--added" : ""}`}
-            onClick={handleAdd}
+            onClick={() => handleAdd()}
             disabled={!product.inStock}
           >
             {!product.inStock ? "Sold out" : added ? "Added to cart ✓" : "Add to Cart"}
           </button>
-          <a
-            className="btn btn--whatsapp btn--lg"
-            href={waLink}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Enquire on WhatsApp
-          </a>
+          {product.inStock && <Link className="btn btn--lg" href="/checkout" onClick={() => handleAdd(false)}>Buy now</Link>}
         </div>
 
         <Link href="/store" className="pdp__back">

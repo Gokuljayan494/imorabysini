@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
-import { formatINR, whatsappProductLink } from "@/lib/format";
+import { formatINR } from "@/lib/format";
 import type { ProductJSON } from "@/lib/models/Product";
 
 export default function ProductCard({ product }: { product: ProductJSON }) {
@@ -96,18 +96,6 @@ export default function ProductCard({ product }: { product: ProductJSON }) {
           >
             {!product.inStock ? "Sold out" : added ? "Added ✓" : "Add to Cart"}
           </button>
-          <a
-            className="wa-btn"
-            href={whatsappProductLink(product.name, product.price)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Enquire on WhatsApp"
-            title="Enquire on WhatsApp"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Zm5.8 14.3c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.8-.6-3-1.3-5-4.4-5.2-4.6-.1-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.3 1.2 2.4 1.5 2.7 1.7.3.1.5.1.6-.1l.7-.9c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.4 0 .1 0 .8-.3 1.4Z" />
-            </svg>
-          </a>
         </div>
       </div>
     </article>

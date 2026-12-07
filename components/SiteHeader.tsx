@@ -6,7 +6,7 @@ import { useCart } from "@/components/CartProvider";
 import { CATEGORIES } from "@/lib/categories";
 
 export default function SiteHeader() {
-  const { count } = useCart();
+  const { count, drawerOpen, openDrawer } = useCart();
   const [open, setOpen] = useState(false);
 
   return (
@@ -43,29 +43,24 @@ export default function SiteHeader() {
         </Link>
 
         <div className="header-actions">
+          <Link href="/account" aria-label="My account" className="icon-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <circle cx="12" cy="8" r="3" /><path d="M5 20a7 7 0 0 1 14 0" />
+            </svg>
+          </Link>
           <Link href="/store" aria-label="Search products" className="icon-btn">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.7" />
               <path d="m20 20-3-3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
             </svg>
           </Link>
-          <Link href="/cart" aria-label="Cart" className="icon-btn cart-link">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M6 8h12l-1 11a2 2 0 0 1-2 1.8H9A2 2 0 0 1 7 19L6 8Z"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M9 8a3 3 0 0 1 6 0"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
+          <button type="button" aria-label="Cart" aria-haspopup="dialog" aria-controls="cart-drawer" aria-expanded={drawerOpen} className="icon-btn cart-link" onClick={() => { setOpen(false); openDrawer(); }}>
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="4.5" y="7.5" width="15" height="13.5" rx="2.5" />
+              <path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4" />
             </svg>
             {count > 0 && <span className="cart-badge">{count}</span>}
-          </Link>
+          </button>
         </div>
       </div>
     </header>

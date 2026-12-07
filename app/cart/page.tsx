@@ -1,25 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
-import { formatINR, whatsappEnquiryLink } from "@/lib/format";
+import { formatINR } from "@/lib/format";
 
 export default function CartPage() {
   const { items, total, setQty, remove, clear } = useCart();
-  const [note, setNote] = useState("");
-
-  const numberConfigured = Boolean(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER);
-
-  function enquire() {
-    if (items.length === 0) return;
-    const link = whatsappEnquiryLink(
-      items.map((i) => ({ name: i.name, price: i.price, qty: i.qty })),
-      { note }
-    );
-    window.open(link, "_blank", "noopener");
-  }
-
   return (
     <main className="page-wrap">
       <div className="cart">
@@ -70,25 +56,7 @@ export default function CartPage() {
                 <span>Total</span>
                 <strong>{formatINR(total)}</strong>
               </div>
-              <textarea
-                className="cart__note"
-                placeholder="Add a note (size, colour, address…)"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                rows={3}
-              />
-              <button className="btn btn--whatsapp btn--full" onClick={enquire}>
-                Enquire on WhatsApp
-              </button>
-              {!numberConfigured && (
-                <p className="cart__warn">
-                  ⚠ Set <code>NEXT_PUBLIC_WHATSAPP_NUMBER</code> to receive enquiries.
-                </p>
-              )}
-              <p className="cart__hint">
-                No online payment yet — we&apos;ll confirm availability & delivery
-                over WhatsApp.
-              </p>
+              <Link className="btn btn--dark btn--full" href="/checkout">Proceed to checkout</Link>
               <button className="cart__clear" onClick={clear}>
                 Clear cart
               </button>

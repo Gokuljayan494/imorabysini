@@ -1,3 +1,4 @@
+import { readSession } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Setting } from "@/lib/models/Setting";
@@ -30,6 +31,9 @@ export async function GET() {
 
 // PUT /api/announcements — replace the list (admin)
 export async function PUT(req: Request) {
+  if ((await readSession())?.role !== "admin") {
+    return NextResponse.json({ error: "Admin sign-in required." }, { status: 403 });
+  }
   if (!HAS_DB) {
     return NextResponse.json(
       { error: "Demo mode — connect MONGODB_URI to save announcements." },
