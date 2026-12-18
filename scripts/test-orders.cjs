@@ -25,7 +25,7 @@ async function api(route, { method = "GET", body, cookie, status = 200, headers 
 }
 async function start(db, enabled) {
   server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-    cwd: project, stdio: "inherit", env: { ...process.env, STORE_PREVIEW_PASSWORD: "", LOCAL_ADMIN_ACCESS: "1", MONGODB_URI: db,
+    cwd: project, stdio: "inherit", env: { ...process.env, LOCAL_ADMIN_ACCESS: "1", MONGODB_URI: db,
       SESSION_SECRET: "local-test-secret-with-at-least-32-characters",
       ADMIN_EMAIL: "admin@example.test", ADMIN_PASSWORD: "local-admin-password-123",
       RAZORPAY_KEY_ID: enabled ? "fixture-key" : "", RAZORPAY_KEY_SECRET: enabled ? paymentSecret : "",

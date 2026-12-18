@@ -58,8 +58,8 @@ export default async function StorefrontLayout({ children }: Readonly<{ children
               />
             </svg>
             <div>
-              <strong>Easy Returns</strong>
-              <span>Within 7 days</span>
+              <strong><a href="/returns">7-Day Returns</a></strong>
+              <span>For damaged, defective, or colour-faded products</span>
             </div>
           </div>
           <div className="trust__item">
@@ -123,7 +123,7 @@ export default async function StorefrontLayout({ children }: Readonly<{ children
             <a href="/cart">Your Cart</a>
             <a href="/track-order">Track an order</a>
             <a href="/account">My account</a>
-            <a href="/store">Returns</a>
+            <a href="/returns">Returns</a>
           </div>
           <div className="site-footer__col">
             <h4>Order updates</h4>

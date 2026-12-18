@@ -9,29 +9,24 @@ import { getBanners } from "@/lib/getBanners";
 
 export const dynamic = "force-dynamic";
 
-// Hero collage tiles: [0] large left (lady), [1] top right, [2] bottom right.
-// Served via Cloudinary f_auto,q_auto for optimized delivery.
-const CLD = "https://res.cloudinary.com/ddvontprj/image/upload";
-const HERO_IMAGES = [
-  `${CLD}/f_auto,q_auto,w_1100/imora/g5rawxtd3qrhfxvxotvf`,
-  `${CLD}/f_auto,q_auto,w_700/imora/lod7guextqef5rqczfne`,
-  `${CLD}/f_auto,q_auto,w_700/imora/pxxdbhcc38cftghjwdkb`,
-];
+const HERO_IMAGE = "https://res.cloudinary.com/dbjgynhm/image/upload";
+const HERO_ASSET = "v1797591208/xwbzyla3x0umkk23o0wo.png";
+const LANDSCAPE_HERO_ASSET = "v1797591617/my9ru2osnla4nygwifxv.png";
 
 const CATEGORY_ART: Record<string, { tint: string; img: string; blurb: string }> = {
   clothes: {
     tint: "#fbe4ec",
-    img: "https://res.cloudinary.com/ddvontprj/image/upload/v1785598217/IMG_6991_oglreb.png",
+    img: `${HERO_IMAGE}/f_auto,q_auto,w_800/v1797590188/obewywgqna722e0yxnqj.png`,
     blurb: "Everyday essentials & occasion wear",
   },
   accessories: {
     tint: "#eef0d8",
-    img: "https://res.cloudinary.com/ddvontprj/image/upload/v1785603460/file_000000004124820bad68501313da897c_hjgqac.png",
+    img: "https://res.cloudinary.com/ddvontprj/image/upload/f_auto,q_auto,w_800/v1785658489/imora/ot1n1n7x8mhqzaoysibr.jpg",
     blurb: "Bags, footwear & finishing touches",
   },
   jewellery: {
     tint: "#e7e4f7",
-    img: "https://res.cloudinary.com/ddvontprj/image/upload/v1785598217/IMG_6994_itihak.png",
+    img: `${HERO_IMAGE}/f_auto,q_auto,w_800/v1797590193/btknvvdoqn7yaci0ssrp.png`,
     blurb: "Rings, necklaces, earrings & more",
   },
 };
@@ -74,33 +69,30 @@ export default async function Home() {
     <main className="home">
       {/* Hero */}
       <section className="hero">
+        <picture className="hero__media">
+          <source
+            media="(min-width: 701px)"
+            srcSet={`${HERO_IMAGE}/f_auto,q_auto:good,w_1000/${LANDSCAPE_HERO_ASSET} 1000w, ${HERO_IMAGE}/${LANDSCAPE_HERO_ASSET} 1672w`}
+            sizes="100vw"
+            width={1672}
+            height={941}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+          className="hero__image"
+          src={`${HERO_IMAGE}/${HERO_ASSET}`}
+          srcSet={`${HERO_IMAGE}/f_auto,q_auto:good,w_550/${HERO_ASSET} 550w, ${HERO_IMAGE}/${HERO_ASSET} 1122w`}
+          sizes="100vw"
+          width={1122}
+          height={1402}
+          alt="Imora by Sini campaign portrait of a woman in a dusty rose Anarkali by the sea"
+          fetchPriority="high"
+          />
+        </picture>
         <div className="hero__copy">
-          <h1 className="hero__headline">
-            Celebrate the
-            <br />
-            <strong>Woman</strong> you are.
-          </h1>
-          <p>
-            Beautifully curated clothing, accessories & jewellery — designed to
-            reflect your story with timeless elegance and modern style.
-          </p>
-          <div className="hero__actions">
-            <Link href="/store" className="btn btn--dark btn--lg">
-              Explore Products
-            </Link>
-            <Link href="/store?category=jewellery" className="btn btn--light btn--lg">
-              Shop Jewellery
-            </Link>
-          </div>
-        </div>
-
-        <div className="hero__gallery" aria-hidden="true">
-          {HERO_IMAGES.map((src, i) => (
-            <div key={src} className={`hero__tile hero__tile--${i + 1}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" loading="eager" />
-            </div>
-          ))}
+          <h1>Celebrate the woman you are.</h1>
+          <p>Indian occasionwear, jewellery and accessories for the moments that matter.</p>
+          <Link href="/store" className="hero__shop">Shop the collection</Link>
         </div>
       </section>
 
