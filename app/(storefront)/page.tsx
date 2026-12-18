@@ -13,21 +13,18 @@ const HERO_IMAGE = "https://res.cloudinary.com/dbjgynhm/image/upload";
 const HERO_ASSET = "v1797591208/xwbzyla3x0umkk23o0wo.png";
 const LANDSCAPE_HERO_ASSET = "v1797591617/my9ru2osnla4nygwifxv.png";
 
-const CATEGORY_ART: Record<string, { tint: string; img: string; blurb: string }> = {
+const CATEGORY_ART: Record<string, { img: string; position: string }> = {
   clothes: {
-    tint: "#fbe4ec",
     img: `${HERO_IMAGE}/f_auto,q_auto,w_800/v1797590188/obewywgqna722e0yxnqj.png`,
-    blurb: "Everyday essentials & occasion wear",
+    position: "center 25%",
   },
   accessories: {
-    tint: "#eef0d8",
     img: "https://res.cloudinary.com/ddvontprj/image/upload/f_auto,q_auto,w_800/v1785658489/imora/ot1n1n7x8mhqzaoysibr.jpg",
-    blurb: "Bags, footwear & finishing touches",
+    position: "center",
   },
   jewellery: {
-    tint: "#e7e4f7",
     img: `${HERO_IMAGE}/f_auto,q_auto,w_800/v1797590193/btknvvdoqn7yaci0ssrp.png`,
-    blurb: "Rings, necklaces, earrings & more",
+    position: "center 63%",
   },
 };
 
@@ -100,7 +97,7 @@ export default async function Home() {
       <PromoBanner banners={banners} />
 
       {/* Category cards */}
-      <section className="cat-cards">
+      <section className="cat-cards" aria-label="Shop by category">
         {CATEGORIES.map((c) => {
           const art = CATEGORY_ART[c.slug];
           return (
@@ -109,17 +106,11 @@ export default async function Home() {
               href={`/store?category=${c.slug}`}
               className="cat-card"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={art?.img} alt={c.label} loading="lazy" className={c.slug === "clothes" ? "cat-card__img--top" : ""} />
-              <div className="cat-card__overlay">
-                <span className="cat-card__pill" style={{ background: art?.tint }}>
-                  {c.label}
-                </span>
-                <div className="cat-card__foot">
-                  {/* <span className="cat-card__blurb">{art?.blurb}</span> */}
-                  <span className="cat-card__cta">Shop {c.label} →</span>
-                </div>
+              <div className="cat-card__media">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {art && <img src={art.img} alt="" loading="lazy" style={{ objectPosition: art.position }} />}
               </div>
+              <span className="cat-card__label">Shop {c.label}<span aria-hidden="true">→</span></span>
             </Link>
           );
         })}
