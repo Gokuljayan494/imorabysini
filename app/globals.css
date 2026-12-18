@@ -247,7 +247,7 @@ h4 {
   isolation: isolate;
   display: grid;
   align-items: end;
-  aspect-ratio: 1672 / 941;
+  aspect-ratio: 2;
   margin-inline: calc(50% - 50vw);
   background: #374445;
   color: #fffaf2;
@@ -268,6 +268,7 @@ h4 {
   height: 100%;
   object-fit: cover;
   object-position: 78% 65%;
+  filter: brightness(0.96) saturate(0.88) contrast(0.98);
 }
 .hero__copy {
   position: relative;
@@ -323,7 +324,6 @@ h4 {
     padding-block: 8px;
   }
   .home > .hero {
-    container-type: size;
     aspect-ratio: auto;
     height: calc(100svh - var(--home-header-height) - var(--home-announcement-height));
   }
@@ -332,12 +332,6 @@ h4 {
   }
   .hero__copy h1 {
     font-size: clamp(32px, min(6vw, 10svh), 78px);
-  }
-}
-@container (min-aspect-ratio: 12 / 5) {
-  .hero__image {
-    object-fit: contain;
-    object-position: center;
   }
 }
 @media (max-width: 700px) {
