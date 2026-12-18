@@ -11,7 +11,6 @@ export const dynamic = "force-dynamic";
 
 const HERO_IMAGE = "https://res.cloudinary.com/dbjgynhm/image/upload";
 const LANDSCAPE_HERO_ASSET = "v1797594254/rr7uib8ee3xz0xhc6szf.png";
-const MOBILE_HERO_IMAGE = `${HERO_IMAGE}/c_crop,g_north_west,x_1280,y_0,w_540,h_724/f_auto,q_auto:good/${LANDSCAPE_HERO_ASSET}`;
 
 const CATEGORY_ART: Record<string, { img: string; position: string }> = {
   clothes: {
@@ -66,24 +65,19 @@ export default async function Home() {
     <main className="home">
       {/* Hero */}
       <section className="hero">
-        <picture className="hero__media">
-          <source
-            media="(min-width: 701px)"
-            srcSet={`${HERO_IMAGE}/f_auto,q_auto:good,w_1200/${LANDSCAPE_HERO_ASSET} 1200w, ${HERO_IMAGE}/f_auto,q_auto:good/${LANDSCAPE_HERO_ASSET} 2172w`}
-            sizes="100vw"
-            width={2172}
-            height={724}
-          />
+        <div className="hero__media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="hero__image"
-            src={MOBILE_HERO_IMAGE}
-            width={540}
+            src={`${HERO_IMAGE}/f_auto,q_auto:good,w_1200/${LANDSCAPE_HERO_ASSET}`}
+            srcSet={`${HERO_IMAGE}/f_auto,q_auto:good,w_1200/${LANDSCAPE_HERO_ASSET} 1200w, ${HERO_IMAGE}/f_auto,q_auto:good,w_1600/${LANDSCAPE_HERO_ASSET} 1600w, ${HERO_IMAGE}/f_auto,q_auto:good/${LANDSCAPE_HERO_ASSET} 2172w`}
+            sizes="(max-width: 700px) 300vw, 100vw"
+            width={2172}
             height={724}
             alt="Woman in a dusty rose embroidered Anarkali against a hand-painted coastal meadow"
             fetchPriority="high"
           />
-        </picture>
+        </div>
         <div className="hero__copy">
           <h1>Celebrate the woman you are.</h1>
           <Link href="/store" className="hero__shop">Shop the collection</Link>
