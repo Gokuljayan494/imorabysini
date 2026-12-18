@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import ProductCard from "@/components/ProductCard";
 import PromoBanner from "@/components/PromoBanner";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -10,8 +11,8 @@ import { getBanners } from "@/lib/getBanners";
 export const dynamic = "force-dynamic";
 
 const HERO_IMAGE = "https://res.cloudinary.com/dbjgynhm/image/upload";
-const LANDSCAPE_HERO_ASSET = "v1797593145/whyzkcutsovkqhsmzd55.png";
-const MOBILE_HERO_IMAGE = `${HERO_IMAGE}/c_crop,g_north_west,x_1350,y_0,w_540,h_724/f_auto,q_auto:good/${LANDSCAPE_HERO_ASSET}`;
+const LANDSCAPE_HERO_ASSET = "v1797592993/kvahnz36t24hxnh3gkbv.png";
+const MOBILE_HERO_IMAGE = `${HERO_IMAGE}/c_crop,g_north_west,x_970,y_0,w_660,h_941/f_auto,q_auto:good/${LANDSCAPE_HERO_ASSET}`;
 
 const CATEGORY_ART: Record<string, { img: string; position: string }> = {
   clothes: {
@@ -65,22 +66,25 @@ export default async function Home() {
   return (
     <main className="home">
       {/* Hero */}
-      <section className="hero">
+      <section
+        className="hero"
+        style={{ "--hero-landscape": `url("${HERO_IMAGE}/c_crop,g_north_west,w_725,h_941/f_auto,q_auto/${LANDSCAPE_HERO_ASSET}")` } as CSSProperties}
+      >
         <picture className="hero__media">
           <source
             media="(min-width: 701px)"
-            srcSet={`${HERO_IMAGE}/f_auto,q_auto:good,w_1200/${LANDSCAPE_HERO_ASSET} 1200w, ${HERO_IMAGE}/${LANDSCAPE_HERO_ASSET} 2172w`}
+            srcSet={`${HERO_IMAGE}/f_auto,q_auto:good,w_1000/${LANDSCAPE_HERO_ASSET} 1000w, ${HERO_IMAGE}/${LANDSCAPE_HERO_ASSET} 1672w`}
             sizes="100vw"
-            width={2172}
-            height={724}
+            width={1672}
+            height={941}
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="hero__image"
             src={MOBILE_HERO_IMAGE}
-            width={540}
-            height={724}
-            alt="Woman in a dusty rose Anarkali facing the sea"
+            width={660}
+            height={941}
+            alt="Woman in a dusty rose Anarkali looking back over her shoulder by the sea"
             fetchPriority="high"
           />
         </picture>
