@@ -96,12 +96,16 @@ export default async function Home() {
               key={c.slug}
               href={`/store?category=${c.slug}`}
               className="cat-card"
+              aria-label={`Shop ${c.label}`}
             >
               <div className="cat-card__media">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {art && <img src={art.img} alt="" loading="lazy" style={{ objectPosition: art.position }} />}
               </div>
-              <span className="cat-card__label">Shop {c.label}<span aria-hidden="true">→</span></span>
+              <span className="cat-card__label">
+                <span><span className="cat-card__prefix">Shop </span>{c.label}</span>
+                <span className="cat-card__arrow" aria-hidden="true">→</span>
+              </span>
             </Link>
           );
         })}
